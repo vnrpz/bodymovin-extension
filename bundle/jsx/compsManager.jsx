@@ -24,7 +24,15 @@ $.__bodymovin.bm_compsManager = (function () {
                 name: comp.name
             };
         }
-        
+        // Expose composition dimensions so the panel can warn about
+        // Telegram sticker constraint violations before rendering.
+        compData.dimensions = {
+            width: comp.width,
+            height: comp.height,
+            frameRate: comp.frameRate,
+            duration: comp.workAreaDuration
+        };
+
         return compData;
     }
     

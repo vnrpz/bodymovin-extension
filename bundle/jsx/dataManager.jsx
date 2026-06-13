@@ -190,27 +190,29 @@ $.__bodymovin.bm_dataManager = (function () {
         _endCallback();
     }
 
-    var base64Decode = function F(s)  
-    {  
-        var ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";  
-        
-        F.cache || F.cache = {  
-            RE_NON_ALPHA: new RegExp('[^' + ALPHA + ']'),  
-            RE_BAD_EQUALS: /\=([^=]|\=\=)/  
-            };  
-    
-        if( (n % 4) || F.cache.RE_NON_ALPHA.test(s) || F.cache.RE_BAD_EQUALS.test(s) )  
-            {  
-            throw Error("Invalid Base64 data");  
-            }  
-    
-        var    fChr = String.fromCharCode,  
-            n = s.length >>> 0,  
-            a = [],  
-            c = 0,  
-            i0, i1, i2, i3,  
-            b, b0, b1, b2;  
-    
+    var base64Decode = function F(s)
+    {
+        var ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
+
+        if (!F.cache) {
+            F.cache = {
+                RE_NON_ALPHA: new RegExp('[^' + ALPHA + ']'),
+                RE_BAD_EQUALS: /\=([^=]|\=\=)/
+            };
+        }
+
+        var    fChr = String.fromCharCode,
+            n = s.length >>> 0,
+            a = [],
+            c = 0,
+            i0, i1, i2, i3,
+            b, b0, b1, b2;
+
+        if( (n % 4) || F.cache.RE_NON_ALPHA.test(s) || F.cache.RE_BAD_EQUALS.test(s) )
+            {
+            throw Error("Invalid Base64 data");
+            }
+
         while( c < n )  
             {  
             i0 = ALPHA.indexOf(s[c++]);  

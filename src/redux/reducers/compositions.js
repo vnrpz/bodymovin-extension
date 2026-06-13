@@ -16,6 +16,7 @@ let defaultComposition = {
     absoluteURI: '',
     selected: false,
     renderStatus: 0,
+    dimensions: null,
     settings: {
         segmented: false,
         segmentedTime: 10,
@@ -58,7 +59,14 @@ function toggleComposition(state, action) {
 }
 
 function createComp(comp) {
-  return {...defaultComposition, id:comp.id, name: comp.name, settings: {...defaultComposition.settings}}
+  return {...defaultComposition, id:comp.id, name: comp.name, dimensions: comp.dimensions || null, settings: {...defaultComposition.settings}}
+}
+
+function dimensionsChanged(a, b) {
+  if (!a || !b) {
+    return a !== b
+  }
+  return a.width !== b.width || a.height !== b.height || a.frameRate !== b.frameRate || a.duration !== b.duration
 }
 
 function setStoredData(state, action) {
@@ -67,7 +75,8 @@ function setStoredData(state, action) {
   for(var comp in compositions) {
     if(compositions.hasOwnProperty(comp)){
       item = compositions[comp]
-      compositions[comp] = {...item, settings:{...defaultComposition.settings, ...item.settings}}
+      let existing = state.items[comp]
+      compositions[comp] = {...item, dimensions: (existing && existing.dimensions) || item.dimensions || null, settings:{...defaultComposition.settings, ...item.settings}}
     }
   }
   let newState = {...state}
@@ -153,6 +162,11 @@ function addCompositions(state, action) {
         itemData = {...state.items[item.id], ...{name: item.name}}
         newItems[item.id] = itemData
         //newItems[item.id].name = item.name
+        itemsChanged = true
+      }
+      if(item.dimensions && dimensionsChanged(itemData.dimensions, item.dimensions)) {
+        itemData = {...itemData, ...{dimensions: item.dimensions}}
+        newItems[item.id] = itemData
         itemsChanged = true
       }
       let settings = searchRemovedExtraComps(itemData.settings, action.compositions)

@@ -5,6 +5,7 @@ import BodymovinDots from '../../../components/bodymovin/bodymovin_dots'
 import checkbox from '../../../assets/animations/checkbox.json'
 import Variables from '../../../helpers/styles/variables'
 import textEllipsis from '../../../helpers/styles/textEllipsis'
+import getStickerConstraintViolations from '../../../helpers/stickerConstraints'
 
 const styles = StyleSheet.create({
     composition: {
@@ -57,6 +58,20 @@ const styles = StyleSheet.create({
     hidden: {
       display: 'none'
     },
+    warning: {
+      display: 'inline-block',
+      width: '16px',
+      height: '16px',
+      lineHeight: '16px',
+      marginRight: '6px',
+      textAlign: 'center',
+      borderRadius: '50%',
+      fontWeight: 'bold',
+      verticalAlign: 'middle',
+      color: '#161616',
+      backgroundColor: '#f5a623',
+      cursor: 'help'
+    },
     'destination_placeholder--dot': {
       width: '4px',
       height: '4px',
@@ -105,14 +120,19 @@ class CompositionsListItem extends React.Component {
     this.setState({settingsHovered:false})
   }
 
-	render(){ 
-		return (<li 
+	render(){
+    let violations = getStickerConstraintViolations(this.props.item.dimensions)
+		return (<li
 			className={css(styles.composition, this.props.item.hidden && styles.hidden)}>
         <div className={css(styles.itemContainer, this.props.item.selected && this.props.item.destination && styles.composition__selected)}>
   	        <BodymovinCheckbox animationData={checkbox} animate={this.props.item.selected} autoplay={false} loop={false} >
   	          <button className={css(styles.item, styles.radio)} onClick={this.toggleItem}></button>
   	        </BodymovinCheckbox>
-  				<div className={css(styles.item, styles.name, textEllipsis)} title={this.props.item.name}>{this.props.item.name}</div>
+  				<div className={css(styles.item, styles.name, textEllipsis)} title={this.props.item.name}>
+            {violations.length > 0 &&
+              <span className={css(styles.warning)} title={'Not Telegram sticker ready:\n- ' + violations.join('\n- ')}>!</span>}
+            {this.props.item.name}
+          </div>
   				{this.props.item.destination 
             && <div className={css(styles.item, styles.destination, textEllipsis)} onClick={this.selectDestination} title={this.props.item.destination}>{this.props.item.destination}</div>}
           {!this.props.item.destination && <div className={css(styles.item, styles.destinationPlaceholder)}>
